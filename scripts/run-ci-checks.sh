@@ -187,6 +187,28 @@ if violations:
         print("  " + v, file=sys.stderr)
     sys.exit(1)
 print("Upstream zero-conflict guard: PASS")
+
+# Guard against OpenWrt include/scan.mk silently skipping luci.mk packages
+# that omit the '# call BuildPackage - OpenWrt buildroot signature' line.
+import re
+scan_re = re.compile(r"call (?:Build/DefaultTargets|BuildPackage|BuildContainer|BuildCompose|KernelPackage)")
+scan_missing = []
+scan_checked = 0
+for mk in sorted(glob.glob(os.path.join(root, "**", "Makefile"), recursive=True)):
+    if "/.git/" in mk:
+        continue
+    txt = open(mk, encoding="utf-8", errors="replace").read()
+    if "rules.mk" not in txt:
+        continue
+    scan_checked += 1
+    if not scan_re.search(txt):
+        scan_missing.append(os.path.relpath(mk, root))
+if scan_missing:
+    print("FAIL: OpenWrt scan.mk buildroot signature missing:", file=sys.stderr)
+    for m in scan_missing:
+        print(f"  {m} (add '# call BuildPackage - OpenWrt buildroot signature' after luci.mk)", file=sys.stderr)
+    sys.exit(1)
+print(f"OpenWrt scan.mk signature check across {scan_checked} package Makefiles: PASS")
 PY
 echo "PO catalogs validated with msgfmt -c: $po_count (0 errors)"
 
