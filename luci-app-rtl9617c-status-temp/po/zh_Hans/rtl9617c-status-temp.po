@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: luci-app-rtl9617c-status-temp\n"
+"PO-Revision-Date: 2026-12-12 00:00+0800\n"
+"Last-Translator: crysister\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Temperature"
+msgstr "温度"
+
+msgid "Temperature read error"
+msgstr "温度读取失败"
+
+msgid "Temperature unavailable"
+msgstr "温度未提供"

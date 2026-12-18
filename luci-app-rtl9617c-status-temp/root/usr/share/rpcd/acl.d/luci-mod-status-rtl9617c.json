@@ -1,0 +1,10 @@
+{
+	"luci-mod-status-index": {
+		"description": "Grant RTL9617C SoC temperature read access on status overview",
+		"read": {
+			"ubus": {
+				"luci.rtl9617c-system": [ "status" ]
+			}
+		}
+	}
+}

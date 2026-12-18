@@ -8,24 +8,16 @@ permissions:
 concurrency: upstream-main-sync
 jobs:
   sync:
-    if: github.repository == 'ynby233/rtl9617c-toys'
+    if: github.repository == 'ynby233/rtl9617c-toys' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-          fetch-depth: 0
-          persist-credentials: true
-      - name: Fast-forward from upstream
+      - name: Merge clean changes and verify ancestry
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git remote add upstream https://github.com/crysister/rtl9617c-toys.git
-          git fetch --no-tags upstream main
-          if git merge-base --is-ancestor HEAD upstream/main; then
-            git merge --ff-only upstream/main
-            git push origin main
-          elif git merge-base --is-ancestor upstream/main HEAD; then
-            echo 'Fork is already ahead of upstream'
-          else
-            echo 'Fork and upstream have diverged, manual review required' >&2
-            exit 1
-          fi
+          set -euo pipefail
+          sha=$(gh api repos/crysister/rtl9617c-toys/git/ref/heads/main --jq .object.sha)
+          gh api "repos/$GITHUB_REPOSITORY/merges" -X POST -f base=main -f head="$sha" --silent
+          test "$(gh api "repos/$GITHUB_REPOSITORY/compare/$sha...main" --jq .behind_by)" = 0
+          echo "Synced $sha" >> "$GITHUB_STEP_SUMMARY"
